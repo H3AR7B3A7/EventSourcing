@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: bank-axoncqrs
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bankquery
+    username: bank
+    password: bank
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.format_sql: true
+  jackson:
+    serialization.WRITE_DATES_AS_TIMESTAMPS: false
+
+axoniq:
+  console:
+    credentials: ${credentials}
+    application-name: bank-axoncqrs
+    dlq-mode: FULL
+
+axon:
+  server:
+    servers: axonserver:8124  # Axon Server gRPC endpoint
+  serializer:
+    messages: jackson
+    events: jackson
+    general: jackson
+  eventhandling:
+    processors:
+      account-projectors:
+        mode: tracking      # streaming processor so we can replay/scale
+        thread-count: 2     # Pooled Streaming defaults >1 if enabled
